@@ -78,7 +78,7 @@ jobs:
           grep -iE "level=FATAL|level=ERROR" sc.log | tail -8 || true
           echo "--- output ---"; ls -la output/ 2>/dev/null || true
 
-      - name: 同步节点池（推 tv-nodes 自身 + Gitee tv-sources，App 直连拉取用）
+      - name: 同步节点池（推 tv-nodes 自身，App 直连拉取用）
         run: |
           set -e
           SRC=$(ls output/*.yaml output/*.yml 2>/dev/null | head -1)
@@ -90,16 +90,6 @@ jobs:
           git add nodes.b64
           git commit -q -m "nodes.b64 自动同步 $(date -u +%F\ %R)UTC" || echo "GitHub 无变化"
           git push -q origin HEAD:main && echo "GitHub(tv-nodes) 推送完成"
-          # Gitee 镜像（国内直连主通道；GITEE_TOKEN = Gitee 私人令牌 projects 权限）
-          git clone -q --depth 1 "https://yh-music:${GITEE_TOKEN}@gitee.com/yh-music/tv-sources.git" gtdst
-          cp nodes.b64 gtdst/nodes.b64
-          cd gtdst
-          git config user.name "tv-nodes-bot" && git config user.email "bot@localhost"
-          git add nodes.b64
-          git commit -q -m "nodes.b64 自动同步 $(date -u +%F\ %R)UTC" || echo "Gitee 无变化"
-          git push -q origin main && echo "Gitee(tv-sources) 推送完成"
-        env:
-          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
 
       - name: 备份本轮输出到 Actions 制品（便于排查）
         if: always()
